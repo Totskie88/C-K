@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffe4ec">
 <title>Will you go on a date with me?</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="couple-192.png">
+<link rel="apple-touch-icon" href="couple-192.png">
 <style>
 :root{--ink:#1a1a2e;--pink:#f0568a;--pink2:#ff8fb1;--bg1:#fff0f4;--bg2:#ffe0ea;--muted:#6b6b80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -27,6 +27,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:15px 26px
 #no{background:#fff;color:var(--muted);border:1px solid #f1d5de}
 #no.run{position:fixed;z-index:50;transition:left .18s ease,top .18s ease}
 .hint{margin-top:22px;font-size:13px;color:var(--pink);min-height:18px}
+/* planner */
 .card{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-radius:22px;padding:22px;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(240,86,138,.15);text-align:left}
 .card h2{margin:0 0 4px;font-size:26px}
 .card .sub{margin-bottom:18px}
@@ -44,11 +45,19 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
 .heart{position:fixed;pointer-events:none;z-index:1;opacity:.5;animation:float linear forwards}
 @keyframes float{from{transform:translateY(0) scale(.8);opacity:.7}to{transform:translateY(-110vh) scale(1.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.screen.active{animation:none}.heart{display:none}}
+.bg{position:fixed;inset:0;z-index:0;background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden}
+.bg .sl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.04);transition:opacity 1.6s ease,transform 7s linear}
+.bg .sl.on{opacity:1;transform:scale(1.12)}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,240,244,.34),rgba(255,224,234,.46))}
+.panel{background:rgba(255,255,255,.68);border-radius:26px;padding:26px 18px;max-width:430px;width:100%;box-shadow:0 10px 36px rgba(240,86,138,.18)}
+@media (prefers-reduced-motion:reduce){.bg .sl{transition:opacity 1s;transform:none}.bg .sl.on{transform:none}}
 </style>
 </head>
 <body>
+<div class="bg" id="bg"></div>
 
-<section class="screen active" id="s1">
+<!-- Screen 1 -->
+<section class="screen active" id="s1"><div class="panel">
   <span class="pill">💌 A special question for you</span>
   <h1>Will you go on a <em>date</em> with me?</h1>
   <p class="sub">I've planned something sweet, but it's missing the most important ingredient: <b>you</b>.</p>
@@ -57,11 +66,12 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
     <button id="no">No, thanks</button>
   </div>
   <div class="hint" id="hint"></div>
-</section>
+</div></section>
 
+<!-- Screen 2 -->
 <section class="screen" id="s2">
   <div class="card">
-    <h2>Yey, let's plan the date langing 🎉</h2>
+    <h2>Yay, let's plan it 🎉</h2>
     <p class="sub">Pick when and what we'd love to do. You can change anything before confirming.</p>
     <label for="who">Your name</label>
     <input type="text" id="who" placeholder="Your name" maxlength="40">
@@ -85,19 +95,21 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
   </div>
 </section>
 
-<section class="screen" id="s3">
+<!-- Screen 3 -->
+<section class="screen" id="s3"><div class="panel">
   <p class="big">💞</p>
   <h1>Yay! It's a <em>date!</em></h1>
   <div class="summary" id="sum"></div>
-  <p class="sub" id="sent">Can't wait to spend time with you langing. 💗</p>
+  <p class="sub" id="sent">Can't wait to spend time with you. 💗</p>
   <button id="edit" class="opt" style="max-width:240px">Edit my choices</button>
-</section>
+</div></section>
 
 <script>
 const OWNER_EMAIL = "clintrusselallera@gmail.com";
 const $ = id => document.getElementById(id);
 const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0); };
 
+/* ---- floating hearts ---- */
 function hearts(n=14){
   for(let i=0;i<n;i++){
     const h=document.createElement('div');
@@ -114,6 +126,7 @@ function hearts(n=14){
 }
 setInterval(()=>hearts(2),2500);
 
+/* ---- NO button: unlimited dodging, can never be pressed ---- */
 const no=$('no'), yes=$('yes');
 const lines=["Nice try 😏","Are you sure? 🥺","Pretty please? 💗","Can't catch me!","Just say yes 😘","Hehe, nope!","Think again 💕","The No button is broken 🙈","Click YES, baby 😌"];
 let tries=0, scale=1;
@@ -133,8 +146,10 @@ function dodge(e){
 ['pointerenter','pointerdown','touchstart','mouseover','click','focus'].forEach(ev=>no.addEventListener(ev,dodge,{passive:false}));
 no.addEventListener('keydown',dodge);
 
+/* ---- YES ---- */
 yes.addEventListener('click',()=>{ hearts(30); show('s2'); });
 
+/* ---- Planner ---- */
 let activity='';
 const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
 $('d').min=today.toISOString().slice(0,10);
@@ -181,7 +196,10 @@ $('confirm').addEventListener('click',async()=>{
 $('edit').addEventListener('click',()=>show('s2'));
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+(function(){const el=document.getElementById('bg'),n=6,s=[];
+for(let i=1;i<=n;i++){const d=document.createElement('div');d.className='sl';d.style.backgroundImage="url('bg"+i+".jpg')";el.appendChild(d);s.push(d)}
+let k=0;s[0].classList.add('on');setInterval(()=>{s[k].classList.remove('on');k=(k+1)%n;s[k].classList.add('on')},5000)})();
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
-      </html>
+</html>
