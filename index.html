@@ -51,6 +51,16 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,240,244,.34),rgba(255,224,234,.46))}
 .panel{background:rgba(255,255,255,.68);border-radius:26px;padding:26px 18px;max-width:430px;width:100%;box-shadow:0 10px 36px rgba(240,86,138,.18)}
 @media (prefers-reduced-motion:reduce){.bg .sl{transition:opacity 1s;transform:none}.bg .sl.on{transform:none}}
+.gbtn{display:block;width:100%;margin:10px 0;padding:18px;font-size:18px;background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.mc{position:relative;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:600px;border-radius:14px}
+.mc i{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s;background-size:cover;background-position:center;font-style:normal}
+.mc .f{transform:rotateY(180deg)}
+.mc .b{background:linear-gradient(135deg,var(--pink),var(--pink2));display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff}
+.mc.on .f{transform:rotateY(0)}.mc.on .b{transform:rotateY(-180deg)}
+.mc.done{opacity:.6}
+.qcard{background:#fff;border-radius:20px;padding:24px 16px;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;font-weight:600;margin:12px 0;box-shadow:0 6px 20px rgba(240,86,138,.14)}
+.pbtn{width:100%;margin:6px 0}
 </style>
 </head>
 <body>
@@ -102,6 +112,32 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
   <div class="summary" id="sum"></div>
   <p class="sub" id="sent">Can't wait to spend time with you. 💗</p>
   <button id="edit" class="opt" style="max-width:240px">Edit my choices</button>
+  <button class="gbtn" onclick="show('s4')">🎮 Play our games</button>
+</div></section>
+
+<section class="screen" id="s4"><div class="panel">
+  <h1 style="font-size:32px">Let's play 🎮</h1>
+  <p class="sub">Pick a game, just us two.</p>
+  <button class="gbtn" onclick="startMatch()">🃏 Photo matching</button>
+  <button class="gbtn" onclick="startQ()">💬 Question game</button>
+  <button class="opt" style="text-align:center;margin-top:14px" onclick="show('s3')">← Back</button>
+</div></section>
+
+<section class="screen" id="s5"><div class="panel">
+  <h2 style="margin:0">Photo matching 💗</h2>
+  <p class="sub" id="mstat" style="margin:4px 0">Moves: 0</p>
+  <div class="grid" id="grid"></div>
+  <div class="hint" id="mwin" style="font-size:16px;font-weight:700"></div>
+  <button class="opt" style="text-align:center" onclick="startMatch()">Restart</button>
+  <button class="opt" style="text-align:center" onclick="show('s4')">← Games</button>
+</div></section>
+
+<section class="screen" id="s6"><div class="panel">
+  <h2 style="margin:0">Question game 💬</h2>
+  <p class="sub" id="qstat" style="margin:4px 0">50 questions, drawn at random</p>
+  <div class="qcard" id="qcard">Tap the button to draw a random question 💗</div>
+  <button class="pbtn" onclick="drawQ()">🎲 Random question</button>
+  <button class="opt" style="text-align:center" onclick="show('s4')">← Games</button>
 </div></section>
 
 <script>
@@ -199,6 +235,35 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 (function(){const el=document.getElementById('bg'),n=6,s=[];
 for(let i=1;i<=n;i++){const d=document.createElement('div');d.className='sl';d.style.backgroundImage="url('bg"+i+".jpg')";el.appendChild(d);s.push(d)}
 let k=0;s[0].classList.add('on');setInterval(()=>{s[k].classList.remove('on');k=(k+1)%n;s[k].classList.add('on')},5000)})();
+
+/* ---- games ---- */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CARDS=['card1.jpg','card2.jpg','card3.jpg','card4.jpg','card5.jpg','card6.jpg'];
+let mdeck=[],mflip=[],mmoves=0,mlock=false,mdone=0;
+function startMatch(){
+  mdeck=shuf(CARDS.concat(CARDS));mflip=[];mmoves=0;mlock=false;mdone=0;
+  $('grid').innerHTML=mdeck.map((c,i)=>'<button class="mc" onclick="flipC('+i+')"><i class="b">♥</i><i class="f" style="background-image:url(\''+c+'\')"></i></button>').join('');
+  $('mstat').textContent='Moves: 0';$('mwin').textContent='';show('s5');
+}
+function flipC(i){
+  const els=document.querySelectorAll('#grid .mc'),el=els[i];
+  if(mlock||el.classList.contains('on'))return;
+  el.classList.add('on');mflip.push(i);
+  if(mflip.length==2){
+    mmoves++;$('mstat').textContent='Moves: '+mmoves;
+    const a=mflip[0],b=mflip[1];
+    if(mdeck[a]==mdeck[b]){els[a].classList.add('done');els[b].classList.add('done');mflip=[];mdone++;
+      if(mdone==6){$('mwin').textContent='You matched them all in '+mmoves+' moves! 💗';hearts(40)}}
+    else{mlock=true;setTimeout(()=>{els[a].classList.remove('on');els[b].classList.remove('on');mflip=[];mlock=false},800)}
+  }
+}
+const QS=["What's your favorite memory of us so far?","What was your first impression of me?","What's your favorite food in the whole world?","If we could travel anywhere tomorrow, where would you go?","What song reminds you of me?","What's one thing that always makes you smile?","What's your dream date?","What's your biggest fear?","What's your favorite movie to rewatch?","Are you a morning person or a night owl?","What's one thing you want to learn this year?","What's the sweetest thing someone has ever done for you?","What's your favorite thing about yourself?","What's your favorite thing about me?","What's a hobby you'd love to try together?","Sunrise or sunset?","What was your favorite subject in school?","What's your go-to comfort food?","What's the best gift you've ever received?","What's something small that makes your day better?","Beach or mountains?","What do you want to be doing in five years?","What's your favorite childhood memory?","What's the funniest thing that ever happened to you?","What's your love language: words, time, gifts, touch or acts of service?","If you could have any superpower, what would it be?","What's one thing you'd never get tired of eating?","What's your favorite way to spend a rainy day?","What's a dream you haven't told many people?","Who is your biggest inspiration?","What's one place in our city you'd love to take me?","What's your favorite season and why?","What's a movie or show we should watch together?","What's the most adventurous thing you've ever done?","Cats, dogs, or neither?","What's one thing you're really proud of?","What's your favorite way to relax after a long day?","What makes you feel most loved?","If you could have dinner with anyone, who would it be?","What's your favorite thing to do on weekends?","What's something you want us to do together this year?","What's the best advice you've ever received?","What's a talent you wish you had?","What's your favorite photo of us and why?","Sweet or salty snacks?","What's one thing that always cheers you up?","What does a perfect day look like for you?","What's something you're grateful for today?","What's one promise you'd like us to keep?","What's the first thing you noticed about me?"];
+let qdeck=[],qn=0;
+function startQ(){qdeck=shuf(QS.map((_,i)=>i));qn=0;$('qcard').textContent='Tap the button to draw a random question 💗';$('qstat').textContent=QS.length+' questions, drawn at random';show('s6')}
+function drawQ(){
+  if(!qdeck.length){qdeck=shuf(QS.map((_,i)=>i));qn=0;$('qcard').textContent='That was all '+QS.length+'! Tap again to start over 💗';$('qstat').textContent='All done';return}
+  const i=qdeck.pop();qn++;$('qcard').textContent=QS[i];$('qstat').textContent='Question '+qn+' of '+QS.length;hearts(4);
+}
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
