@@ -61,6 +61,21 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
 .mc.done{opacity:.6}
 .qcard{background:#fff;border-radius:20px;padding:24px 16px;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;font-weight:600;margin:12px 0;box-shadow:0 6px 20px rgba(240,86,138,.14)}
 .pbtn{width:100%;margin:6px 0}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tc{aspect-ratio:1;font-size:38px;background:#fff;border:2px solid #f1d5de;border-radius:16px;padding:0;color:inherit}
+.rpsrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.rpsb{font-size:38px;padding:18px 0;background:#fff;border:2px solid #f1d5de;border-radius:16px;color:inherit}
+.rpsb:disabled,.tc:disabled{opacity:.55}
+.score{font-size:20px;font-weight:700;margin:6px 0}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#f6c9d8;padding:6px;border-radius:14px;margin:10px 0}
+.c4 button{aspect-ratio:1;border-radius:50%;background:#fff;border:0;padding:0;font-size:22px;color:inherit}
+.area{position:relative;height:380px;background:rgba(255,255,255,.6);border-radius:18px;overflow:hidden;touch-action:manipulation;margin:10px 0}
+.fh{position:absolute;font-size:34px;line-height:1;user-select:none;-webkit-user-select:none;cursor:pointer}
+.cps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.cp{background:#fff;border:2px dashed var(--pink);border-radius:14px;padding:12px 8px;min-height:92px;font-size:15px;font-weight:600;color:var(--ink)}
+.cp small{color:var(--mute);font-weight:500}.cp.s2{opacity:.55}
+.wyb{display:block;width:100%;margin:8px 0;padding:18px;font-size:18px;background:#fff;border:2px solid #f1d5de;border-radius:16px;color:var(--ink)}
+.wyb:disabled{opacity:.6}.wyb.pk{border-color:var(--pink);background:#ffe4ec}
 </style>
 </head>
 <body>
@@ -120,6 +135,9 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
   <p class="sub">Pick a game, just us two.</p>
   <button class="gbtn" onclick="startMatch()">🃏 Photo matching</button>
   <button class="gbtn" onclick="startQ()">💬 Question game</button>
+  <button class="gbtn" style="background:var(--pink)" onclick="openOnline()">🌐 Play online together</button>
+  <button class="gbtn" onclick="startCatch()">💗 Catch the hearts</button>
+  <button class="gbtn" onclick="openCoupons()">🎟️ Love coupons</button>
   <button class="opt" style="text-align:center;margin-top:14px" onclick="show('s3')">← Back</button>
 </div></section>
 
@@ -140,6 +158,82 @@ input:focus,textarea:focus{outline:2px solid var(--pink2);border-color:transpare
   <button class="opt" style="text-align:center" onclick="show('s4')">← Games</button>
 </div></section>
 
+<section class="screen" id="s7"><div class="panel">
+  <h2 style="margin:0">Play online 🌐</h2>
+  <p class="sub">Play together from anywhere. You both need internet and the app open.</p>
+  <button class="gbtn" onclick="hostRoom()">➕ Create a room</button>
+  <div class="qcard" id="lcode" style="min-height:64px;font-size:34px;letter-spacing:6px;margin:8px 0"></div>
+  <label>or join with your partner's code</label>
+  <input id="jcode" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" style="text-transform:uppercase;text-align:center;font-size:22px;letter-spacing:6px">
+  <button class="pbtn" onclick="joinRoom()">Join room</button>
+  <p class="hint" id="lstat"></p>
+  <button class="opt" style="text-align:center" onclick="resetNet();show('s4')">← Back</button>
+</div></section>
+
+<section class="screen" id="s8"><div class="panel">
+  <h2 style="margin:0">Connected 💗</h2>
+  <p class="sub">Pick a game. It opens on both phones.</p>
+  <button class="gbtn" onclick="pickGame('ttt')">❌⭕ Tic-tac-toe</button>
+  <button class="gbtn" onclick="pickGame('rps')">✊✋✌️ Rock paper scissors</button>
+  <button class="gbtn" onclick="pickGame('c4')">🔴 Connect four</button>
+  <button class="gbtn" onclick="pickGame('wyr')">🤔 Would you rather</button>
+  <button class="opt" style="text-align:center;margin-top:12px" onclick="resetNet();show('s4')">Leave room</button>
+</div></section>
+
+<section class="screen" id="s9"><div class="panel">
+  <h2 style="margin:0">Tic-tac-toe</h2>
+  <p class="sub" id="tme" style="margin:2px 0"></p>
+  <div class="score" id="tstat"></div>
+  <div class="tg" id="tgrid"></div>
+  <button class="pbtn" id="tagain" style="display:none" onclick="send({t:'tttAgain'});tttReset()">Play again</button>
+  <button class="opt" style="text-align:center" onclick="backHub()">← Games</button>
+</div></section>
+
+<section class="screen" id="s10"><div class="panel">
+  <h2 style="margin:0">Rock paper scissors</h2>
+  <p class="sub" style="margin:2px 0">First to 2 wins</p>
+  <div class="score" id="rscore"></div>
+  <div class="qcard" id="rstat" style="min-height:90px;font-size:18px"></div>
+  <div class="rpsrow" id="rbtns"></div>
+  <button class="pbtn" id="ragain" style="display:none" onclick="send({t:'rpsAgain'});rpsReset()">Play again</button>
+  <button class="opt" style="text-align:center" onclick="backHub()">← Games</button>
+</div></section>
+
+<section class="screen" id="s11"><div class="panel">
+  <h2 style="margin:0">Connect four</h2>
+  <p class="sub" id="c4me" style="margin:2px 0"></p>
+  <div class="score" id="c4s"></div>
+  <div class="c4" id="c4g"></div>
+  <button class="pbtn" id="c4a" style="display:none" onclick="send({t:'c4Again'});c4Reset()">Play again</button>
+  <button class="opt" style="text-align:center" onclick="backHub()">← Games</button>
+</div></section>
+
+<section class="screen" id="s12"><div class="panel">
+  <h2 style="margin:0">Would you rather 🤔</h2>
+  <p class="sub" style="margin:2px 0">Pick one, then see if you match.</p>
+  <div id="wyq"></div>
+  <div class="qcard" id="wys" style="min-height:70px;font-size:17px;white-space:pre-line"></div>
+  <button class="pbtn" onclick="wyrNext()">Next question</button>
+  <button class="opt" style="text-align:center" onclick="backHub()">← Games</button>
+</div></section>
+
+<section class="screen" id="s13"><div class="panel">
+  <h2 style="margin:0">Catch the hearts 💗</h2>
+  <p class="sub" style="margin:2px 0">Tap 💗 for +1. Avoid 💔, it costs 2.</p>
+  <div class="score"><span id="cscore">Score: 0</span> · <span id="ctime">30s</span> · <span id="cbest"></span></div>
+  <div class="area" id="carea"></div>
+  <button class="pbtn" id="cstart" onclick="playCatch()">▶ Start</button>
+  <button class="opt" style="text-align:center" onclick="stopCatch();show('s4')">← Games</button>
+</div></section>
+
+<section class="screen" id="s14"><div class="panel">
+  <h2 style="margin:0">Love coupons 🎟️</h2>
+  <p class="sub" style="margin:2px 0">Tap a coupon to open it. Tap again to use it.</p>
+  <div class="cps" id="cgrid"></div>
+  <button class="opt" style="text-align:center" onclick="show('s4')">← Games</button>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const OWNER_EMAIL = "clintrusselallera@gmail.com";
 const $ = id => document.getElementById(id);
@@ -264,6 +358,178 @@ function drawQ(){
   if(!qdeck.length){qdeck=shuf(QS.map((_,i)=>i));qn=0;$('qcard').textContent='That was all '+QS.length+'! Tap again to start over 💗';$('qstat').textContent='All done';return}
   const i=qdeck.pop();qn++;$('qcard').textContent=QS[i];$('qstat').textContent='Question '+qn+' of '+QS.length;hearts(4);
 }
+
+/* ---- online play (PeerJS) ---- */
+let peer=null,conn=null,isHost=false,online=false;
+const ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]}};
+const lstat=t=>{$('lstat').textContent=t};
+function openOnline(){resetNet();$('lcode').textContent='';lstat('');show('s7')}
+function resetNet(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;online=false}
+function mkcode(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('')}
+function hostRoom(){
+  if(typeof Peer==='undefined')return lstat('Could not load the online service. Check your internet and try again.');
+  resetNet();isHost=true;const code=mkcode();
+  peer=new Peer('ckdate-'+code,ICE);
+  peer.on('open',()=>{$('lcode').textContent=code;lstat('Send this code to your partner. Waiting…')});
+  peer.on('connection',c=>{if(conn){c.close();return}setupConn(c)});
+  peer.on('error',e=>{if(e.type=='unavailable-id')hostRoom();else lstat('Connection problem ('+e.type+'). Try again.')});
+}
+function joinRoom(){
+  if(typeof Peer==='undefined')return lstat('Could not load the online service. Check your internet and try again.');
+  const code=$('jcode').value.trim().toUpperCase();
+  if(code.length!=4)return lstat('Type the 4-letter code first.');
+  resetNet();isHost=false;lstat('Connecting…');
+  peer=new Peer(ICE);
+  peer.on('open',()=>{const c=peer.connect('ckdate-'+code,{reliable:true});setupConn(c);
+    setTimeout(()=>{if(!online)lstat('Still connecting… check the code and that your partner is waiting in the room.')},12000)});
+  peer.on('error',e=>lstat(e.type=='peer-unavailable'?'Room not found. Check the code.':'Connection problem ('+e.type+'). Try again.'));
+}
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>{online=true;lstat('Connected! 💗');hearts(20);show('s8')});
+  c.on('data',onMsg);
+  c.on('close',()=>{if(online){online=false;conn=null;alert('Your partner left the game.');show('s7');lstat('Disconnected.')}});
+  c.on('error',()=>{});
+}
+function send(o){try{if(conn&&conn.open)conn.send(o)}catch(e){}}
+function onMsg(m){
+  if(!m||!m.t)return;
+  if(m.t=='game')enterGame(m.g,false);
+  else if(m.t=='hub')show('s8');
+  else if(m.t=='ttt')tttMove(m.i,false);
+  else if(m.t=='tttAgain')tttReset();
+  else if(m.t=='rps')rpsRecv(m);
+  else if(m.t=='rpsAgain')rpsReset();
+  else if(m.t=='c4')c4Drop(m.c,false);
+  else if(m.t=='c4Again')c4Reset();
+  else if(m.t=='wyrQ'){wy.i=m.i;wyrDraw()}
+  else if(m.t=='wyrA'){wy.th[m.i]=m.c;wyrDraw()}
+}
+function pickGame(g){send({t:'game',g});enterGame(g,true)}
+function enterGame(g,mine){
+  if(g=='ttt'){tttReset();show('s9')}
+  else if(g=='rps'){rpsReset();show('s10')}
+  else if(g=='c4'){c4Reset();show('s11')}
+  else if(g=='wyr'){wy={i:-1,me:{},th:{}};wyrDraw();show('s12');if(mine)wyrNext()}
+}
+function backHub(){send({t:'hub'});show('s8')}
+/* tic-tac-toe: host is 💗 and goes first, guest is 🌸 */
+let tb=Array(9).fill(''),tt='X',tover=false;
+const mySym=()=>isHost?'X':'O';
+const oppSym=()=>isHost?'O':'X';
+function tttWin(){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const[a,b,c]of L)if(tb[a]&&tb[a]==tb[b]&&tb[a]==tb[c])return tb[a];return tb.every(x=>x)?'D':null}
+function tttReset(){tb=Array(9).fill('');tt='X';tover=false;tttDraw()}
+function tttDraw(){
+  $('tgrid').innerHTML=tb.map((v,i)=>'<button class="tc" '+(v||tover?'disabled':'')+' onclick="tttMove('+i+',true)">'+(v=='X'?'💗':v=='O'?'🌸':'')+'</button>').join('');
+  const w=tttWin();
+  $('tstat').textContent=w=='D'?"It's a draw! 🤝":w?(w==mySym()?'You win! 🎉':'They win! 💫'):(tt==mySym()?'Your turn':'Their turn…');
+  $('tme').textContent='You are '+(mySym()=='X'?'💗':'🌸');
+  $('tagain').style.display=tover?'block':'none';
+}
+function tttMove(i,mine){
+  if(tover||tb[i]||tt!=(mine?mySym():oppSym()))return;
+  tb[i]=tt;tt=tt=='X'?'O':'X';
+  if(tttWin())tover=true;
+  tttDraw();
+  if(mine)send({t:'ttt',i});
+  if(tttWin()==mySym())hearts(30);
+}
+/* rock paper scissors, first to 2 */
+const RE={r:'🪨',p:'📄',s:'✂️'};
+let rp={};
+function rpsReset(){rp={r:1,me:{},th:{},ms:0,ts:0,over:false,lock:false,res:''};rpsDraw()}
+function rpsPick(c){if(rp.over||rp.lock||rp.me[rp.r])return;rp.me[rp.r]=c;send({t:'rps',c,r:rp.r});rpsCheck();rpsDraw()}
+function rpsRecv(m){rp.th[m.r]=m.c;rpsCheck();rpsDraw()}
+function rpsCheck(){
+  if(rp.lock||rp.over)return;
+  const a=rp.me[rp.r],b=rp.th[rp.r];if(!a||!b)return;
+  rp.lock=true;
+  const w=a==b?0:((a=='r'&&b=='s')||(a=='p'&&b=='r')||(a=='s'&&b=='p'))?1:2;
+  if(w==1)rp.ms++;if(w==2)rp.ts++;
+  rp.res=w==0?'Draw 🤝':w==1?'You win this round! 🎉':'They win this round 💫';
+  setTimeout(()=>{if(rp.ms>=2||rp.ts>=2){rp.over=true;if(rp.ms>=2)hearts(30)}else{rp.r++;rp.lock=false;rp.res=''}rpsDraw()},2200);
+}
+function rpsDraw(){
+  $('rscore').textContent='You '+rp.ms+'  –  '+rp.ts+' Them';
+  const a=rp.me[rp.r],b=rp.th[rp.r];let t;
+  if(rp.over)t=rp.ms>=2?'You win the match! 🏆':'They win the match! 💫';
+  else if(rp.lock)t='You '+RE[a]+'   vs   '+RE[b]+' Them\n'+rp.res;
+  else if(a)t='Waiting for them…';
+  else t='Round '+rp.r+': pick one!';
+  $('rstat').style.whiteSpace='pre-line';$('rstat').textContent=t;
+  $('rbtns').innerHTML=['r','p','s'].map(c=>'<button class="rpsb" '+(rp.over||rp.lock||a?'disabled':'')+' onclick="rpsPick(\''+c+'\')">'+RE[c]+'</button>').join('');
+  $('ragain').style.display=rp.over?'block':'none';
+}
+
+/* connect four: host is 💗 and goes first */
+let c4b=[],c4t=1,c4over=false;
+const c4My=()=>isHost?1:2;
+function c4Win(){const R=6,C=7;for(let r=0;r<R;r++)for(let c=0;c<C;c++){const v=c4b[r][c];if(!v)continue;for(const d of [[0,1],[1,0],[1,1],[1,-1]]){let k=1;while(k<4){const rr=r+d[0]*k,cc=c+d[1]*k;if(rr<0||rr>=R||cc<0||cc>=C||c4b[rr][cc]!=v)break;k++}if(k==4)return v}}return c4b[0].every(x=>x)?3:0}
+function c4Reset(){c4b=Array.from({length:6},()=>Array(7).fill(0));c4t=1;c4over=false;c4Draw()}
+function c4Draw(){
+  let h='';for(let r=0;r<6;r++)for(let c=0;c<7;c++){const v=c4b[r][c];h+='<button '+(c4over?'disabled':'')+' onclick="c4Drop('+c+',true)">'+(v==1?'💗':v==2?'🌸':'')+'</button>'}
+  $('c4g').innerHTML=h;const w=c4Win();
+  $('c4s').textContent=w==3?"It's a draw! 🤝":w?(w==c4My()?'You win! 🎉':'They win! 💫'):(c4t==c4My()?'Your turn':'Their turn…');
+  $('c4me').textContent='You are '+(c4My()==1?'💗':'🌸')+'. Tap a column to drop.';
+  $('c4a').style.display=c4over?'block':'none';
+}
+function c4Drop(c,mine){
+  if(c4over||c4t!=(mine?c4My():3-c4My()))return;
+  let r=5;while(r>=0&&c4b[r][c])r--;if(r<0)return;
+  c4b[r][c]=c4t;c4t=3-c4t;if(c4Win())c4over=true;c4Draw();
+  if(mine)send({t:'c4',c});if(c4Win()==c4My())hearts(30);
+}
+/* would you rather (online) */
+const WY=[["Beach","Mountains"],["Movie night at home","Night out at a cafe"],["Sweet","Salty"],["Travel the world","Build a dream home"],["Cats","Dogs"],["Morning person","Night owl"],["Pizza","Burger"],["Rainy day","Sunny day"],["Read a book","Watch a movie"],["Text all day","Call at night"],["Cook together","Order food"],["Road trip","Plane ride"],["Summer","Rainy season"],["Be able to fly","Be invisible"],["Hot drink","Cold drink"],["Stay in on weekends","Go out on weekends"],["Surprise gift","A gift you picked yourself"],["Karaoke night","Game night"],["Ice cream","Cake"],["Early dinner date","Late-night snack date"]];
+let wy={i:-1,me:{},th:{}};
+function wyrNext(){let i;do{i=Math.floor(Math.random()*WY.length)}while(WY.length>1&&i==wy.i);wy.i=i;send({t:'wyrQ',i});wyrDraw()}
+function wyrPick(c){const i=wy.i;if(i<0||wy.me[i]!=null)return;wy.me[i]=c;send({t:'wyrA',i,c});wyrDraw()}
+function wyrDraw(){
+  const i=wy.i;
+  if(i<0){$('wyq').innerHTML='';$('wys').textContent='Getting a question…';return}
+  const q=WY[i],m=wy.me[i],t=wy.th[i];
+  $('wyq').innerHTML=[0,1].map(c=>'<button class="wyb '+(m===c?'pk':'')+'" '+(m!=null?'disabled':'')+' onclick="wyrPick('+c+')">'+q[c]+'</button>').join('');
+  $('wys').textContent=(m!=null&&t!=null)?('You: '+q[m]+'\nThem: '+q[t]+'\n'+(m==t?'Same pick! 💗':'Different picks 😄')):(m!=null?'Waiting for them…':'Pick one!');
+}
+/* catch the hearts (solo) */
+let ch={run:false,raf:0,timer:0};
+function startCatch(){stopCatch();$('carea').innerHTML='';$('cscore').textContent='Score: 0';$('ctime').textContent='30s';$('cstart').textContent='▶ Start';$('cstart').style.display='block';let b=0;try{b=+localStorage.getItem('ck-best')||0}catch(e){}$('cbest').textContent='Best: '+b;show('s13')}
+function stopCatch(){ch.run=false;cancelAnimationFrame(ch.raf);clearInterval(ch.timer)}
+function playCatch(){
+  stopCatch();const area=$('carea');area.innerHTML='';
+  ch={run:true,score:0,t:30,items:[],last:0,sp:0,raf:0,timer:0};
+  $('cstart').style.display='none';$('cscore').textContent='Score: 0';$('ctime').textContent='30s';
+  ch.timer=setInterval(()=>{ch.t--;$('ctime').textContent=ch.t+'s';if(ch.t<=0)endCatch()},1000);
+  const H=area.clientHeight,W=area.clientWidth;
+  function spawn(){
+    const bad=Math.random()<.2,el=document.createElement('div');
+    el.className='fh';el.textContent=bad?'💔':['💗','💖','💕'][Math.floor(Math.random()*3)];
+    const o={el,y:-40,v:90+Math.random()*110+(30-ch.t)*4};
+    el.style.left=Math.random()*(W-40)+'px';el.style.top='-40px';
+    el.addEventListener('pointerdown',e=>{e.preventDefault();if(!ch.run||o.dead)return;o.dead=true;ch.score=Math.max(0,ch.score+(bad?-2:1));$('cscore').textContent='Score: '+ch.score;el.textContent=bad?'💥':'✨';setTimeout(()=>el.remove(),180)});
+    area.appendChild(el);ch.items.push(o);
+  }
+  function tick(ts){
+    if(!ch.run)return;
+    const dt=ch.last?Math.min(.05,(ts-ch.last)/1000):0;ch.last=ts;ch.sp+=dt;
+    if(ch.sp>Math.max(.35,.7-(30-ch.t)*.01)){ch.sp=0;spawn()}
+    ch.items=ch.items.filter(o=>{if(o.dead)return false;o.y+=o.v*dt;o.el.style.top=o.y+'px';if(o.y>H){o.el.remove();return false}return true});
+    ch.raf=requestAnimationFrame(tick);
+  }
+  ch.raf=requestAnimationFrame(tick);
+}
+function endCatch(){
+  const sc=ch.score;stopCatch();$('carea').innerHTML='';let b=0;
+  try{b=+localStorage.getItem('ck-best')||0;if(sc>b){b=sc;localStorage.setItem('ck-best',b)}}catch(e){}
+  $('cbest').textContent='Best: '+b;$('cstart').textContent="Time's up! "+sc+' points. Play again";$('cstart').style.display='block';if(sc>=15)hearts(30);
+}
+/* love coupons (solo) */
+const CPN=["One free hug 🤗","You pick the movie tonight 🎬","A sweet message anytime 💌","A milk tea or coffee, my treat ☕","A sunset walk together 🌇","A song dedicated to you 🎵","One 'I miss you' call 📞","A photo date 📸","A surprise snack 🍫","One favor, any favor 🎁","A long hug that never ends 💞","Dinner, my treat 🍽️"];
+let cps=[];
+function cpLoad(){try{cps=JSON.parse(localStorage.getItem('ck-cp')||'[]')}catch(e){cps=[]}while(cps.length<CPN.length)cps.push(0)}
+function cpDraw(){$('cgrid').innerHTML=CPN.map((t,i)=>'<button class="cp s'+cps[i]+'" onclick="cpTap('+i+')">'+(cps[i]==0?'🎟️<br><small>Tap to open</small>':cps[i]==1?t+'<br><small>Tap to use</small>':'<s>'+t+'</s><br><small>Used ✅</small>')+'</button>').join('')}
+function cpTap(i){if(cps[i]==0){cps[i]=1;hearts(6)}else if(cps[i]==1){if(!confirm('Use this coupon?'))return;cps[i]=2;hearts(12)}else return;try{localStorage.setItem('ck-cp',JSON.stringify(cps))}catch(e){}cpDraw()}
+function openCoupons(){cpLoad();cpDraw();show('s14')}
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
